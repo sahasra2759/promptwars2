@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CareerOS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0B1020;--bg2:#111A2E;--card:#17233A;--ac:#7C5CFC;--ac2:#22D3EE;--ok:#22C55E;--warn:#F59E0B;--tx:#F8FAFC;--tx2:#A3B1C6;--line:#2A3957;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F3F5FA;--bg2:#fff;--card:#fff;--tx:#0B1020;--tx2:#475569;--line:#D5DBE8;--ac:#5B3FE0}}
+:root[data-theme="light"]{--bg:#F3F5FA;--bg2:#fff;--card:#fff;--tx:#0B1020;--tx2:#475569;--line:#D5DBE8;--ac:#5B3FE0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Manrope,Inter,system-ui,sans-serif}
+a{color:var(--ac2)}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--ac);color:#fff;padding:8px;z-index:9}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--bg2);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:20px;margin:0 8px 14px}nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx2);padding:10px 12px;border-radius:8px;margin-bottom:2px}
+nav button[aria-current=page]{background:var(--card);color:var(--tx);box-shadow:inset 3px 0 var(--ac)}
+nav button:hover{color:var(--tx)}
+main{padding:24px;max-width:1100px;width:100%;overflow-x:hidden}
+.menu{display:none}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3,.card h2{margin:0 0 6px}h2{font-size:22px}.muted{color:var(--tx2)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--tx)}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin:2px 4px 2px 0;color:var(--tx2)}
+.tag.sample{border-color:var(--warn);color:var(--warn)}.tag.ok{border-color:var(--ok);color:var(--ok)}
+.bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden;border:1px solid var(--line)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.big{font-size:44px;font-weight:800;line-height:1}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opt{display:block;width:100%;text-align:left;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0}
+.opt[aria-pressed=true]{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2)}
+.ms{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+input[type=text],select{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+.banner{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:14px}
+@media(max-width:800px){.app{grid-template-columns:1fr}nav{position:fixed;inset:0 25% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100%}nav.open{transform:none}.menu{display:inline-block;margin:12px 0 0 16px}main{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app"><nav id="nav" aria-label="Main"></nav><div><button class="btn ghost menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><main id="main" tabindex="-1"></main></div></div>
+<script>
+"use strict";
+/* ---------- Data (sample content; no invented links or deadlines) ---------- */
+const TRAITS=["logic","creative","people","analytic","build"];
+const Q=[
+["Which task sounds most fun?",[["Solve a tricky puzzle","logic"],["Design a poster","creative"],["Organise a team event","people"]]],
+["In a group project you usually…",[["Plan and lead","people"],["Build the working part","build"],["Study the data","analytic"]]],
+["You enjoy maths when it…",[["Finds patterns in data","analytic"],["Proves something logically","logic"],["Is used to build things","build"]]],
+["You prefer learning by…",[["Making things hands-on","build"],["Understanding theory first","logic"],["Discussing with others","people"]]],
+["A weekend free: you would…",[["Code or tinker with a gadget","build"],["Sketch or make videos","creative"],["Read about how things work","analytic"]]],
+["Your friends ask you to…",[["Fix their phone or laptop","build"],["Explain a hard topic","people"],["Make their slides look good","creative"]]],
+["You like work that is…",[["Clear right/wrong answers","logic"],["Open-ended and expressive","creative"],["About helping people","people"]]],
+["Facing a big problem, you…",[["Break it into steps","logic"],["Look at the numbers","analytic"],["Try a quick prototype","build"]]],
+["You would rather work…",[["Alone, deeply focused","logic"],["In a small team","people"],["With a mix of both","build"]]],
+["Which headline excites you?",[["New AI model learns to see","build"],["Data reveals why exams stress students","analytic"],["Redesigned app wins loved-by-users award","creative"]]]];
+const CAREERS=[
+{id:"ai",t:"AI Engineer",w:{logic:2,analytic:2,build:2},d:"Builds systems that learn from data, from classifiers to generative AI apps.",skills:["Python","Maths & Statistics","Data Structures","Machine Learning","Deep Learning","Git & GitHub"],path:"Class 11-12 (PCM) → B.Tech CSE/AI → internships → AI roles",lvl:"Moderate",prog:"Junior ML Engineer → ML Engineer → Senior/Lead",rel:"Data Scientist, ML Researcher",chal:"Needs steady maths practice."},
+{id:"ds",t:"Data Analyst",w:{analytic:3,logic:1,people:1},d:"Turns raw data into answers that help people decide.",skills:["Excel & SQL","Python","Statistics","Data Visualisation","Communication","Git & GitHub"],path:"Class 11-12 (any stream with maths) → B.Sc/B.Tech/BCA → analyst roles",lvl:"Beginner-friendly",prog:"Analyst → Senior Analyst → Analytics Manager",rel:"BI Developer, Data Scientist",chal:"Requires patience with messy data."},
+{id:"sw",t:"Software Developer",w:{build:3,logic:2},d:"Designs and writes the software behind apps and websites.",skills:["Programming","Data Structures","Web Basics","Databases","Git & GitHub","Problem Solving"],path:"Class 11-12 (PCM) → B.Tech/BCA → internships → developer roles",lvl:"Beginner-friendly",prog:"Junior Dev → Developer → Tech Lead",rel:"QA Engineer, DevOps Engineer",chal:"Constant learning of new tools."},
+{id:"ux",t:"UX Designer",w:{creative:3,people:2},d:"Makes products easy and pleasant to use by understanding people.",skills:["User Research","Wireframing","Visual Design","Prototyping","Communication","Design Tools"],path:"Any stream → B.Des/any degree + portfolio → design roles",lvl:"Beginner-friendly",prog:"Junior Designer → UX Designer → Design Lead",rel:"UI Designer, Product Designer",chal:"Portfolio matters more than marks."},
+{id:"pm",t:"Product Manager",w:{people:3,analytic:1,creative:1},d:"Decides what to build by balancing user needs, data and teams.",skills:["Communication","Data Basics","User Research","Planning","Tech Basics","Leadership"],path:"Any stream → degree → work experience → MBA optional",lvl:"Advanced",prog:"Associate PM → PM → Director",rel:"Business Analyst, Project Manager",chal:"Usually needs prior experience."},
+{id:"cy",t:"Cybersecurity Analyst",w:{logic:2,build:2,analytic:1},d:"Protects systems by finding and fixing weaknesses.",skills:["Networking","Linux","Programming","Security Basics","Problem Solving","Git & GitHub"],path:"Class 11-12 (PCM) → B.Tech/BCA → certifications → analyst roles",lvl:"Moderate",prog:"SOC Analyst → Security Engineer → Architect",rel:"Network Engineer, Ethical Hacker",chal:"Needs strong ethics and attention to detail."}];
+const PLATFORMS=[["freeCodeCamp","https://www.freecodecamp.org/"],["Google Cloud Skills Boost","https://www.cloudskillsboost.google/"],["Microsoft Learn","https://learn.microsoft.com/training/"],["NPTEL","https://nptel.ac.in/"],["Coursera","https://www.coursera.org/"],["edX","https://www.edx.org/"]];
+const OPPS=[
+{t:"Hackathon (browse listings)",o:"Devpost",c:"Hackathons",e:"Check each event",lvl:"Beginner",loc:"Remote/On-site",u:"https://devpost.com/hackathons",need:["ai","sw","cy","ux"]},
+{t:"Student hackathons (browse)",o:"Major League Hacking",c:"Hackathons",e:"Students",lvl:"Beginner",loc:"Remote/On-site",u:"https://mlh.com/",need:["ai","sw","cy"]},
+{t:"Open-source programs (browse)",o:"GitHub",c:"Fellowships",e:"Varies",lvl:"Intermediate",loc:"Remote",u:"https://github.com/explore",need:["ai","sw","cy","ds"]},
+{t:"Free online learning events",o:"Google Cloud Skills Boost",c:"Workshops",e:"Open",lvl:"Beginner",loc:"Remote",u:"https://www.cloudskillsboost.google/",need:["ai","ds","sw","cy"]},
+{t:"Government course catalogue",o:"SWAYAM / NPTEL",c:"Workshops",e:"Open to students",lvl:"Beginner",loc:"Remote",u:"https://nptel.ac.in/",need:["ai","ds","sw","cy","pm","ux"]}];
+const PROJ={ai:[["Spam message classifier","Beginner","Python, scikit-learn","Train a model that flags spam SMS.","Portfolio proof of an end-to-end ML pipeline."],["Study-habit predictor","Intermediate","Python, pandas, Streamlit","Predict exam stress from habits using survey data.","Shows data cleaning and model evaluation."],["Doc Q&A assistant","Advanced","Python, an LLM API, vector search","Answer questions from your own notes.","Shows generative AI application skills."]]};
+const GENERIC=c=>[[c.skills[0]+" starter project","Beginner","Free tools","Build a small tool that uses "+c.skills[0]+".","First portfolio entry."],[c.skills[1]+" case study","Intermediate","Free tools","Solve a real problem from your school or town using "+c.skills[1]+".","Shows applied thinking."],["Capstone: "+c.t+" showcase","Advanced","Mixed","Combine 3 skills into one documented project.","Interview-ready story."]];
+/* ---------- Pure logic (tested below) ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function scoreTraits(ans){const t=Object.fromEntries(TRAITS.map(k=>[k,0]));ans.forEach((a,i)=>{if(a!=null&&Q[i])t[Q[i][1][a][1]]++});return t}
+function rank(ans){const t=scoreTraits(ans);return CAREERS.map(c=>({c,s:Object.entries(c.w).reduce((n,[k,w])=>n+w*t[k],0),t})).sort((a,b)=>b.s-a.s)}
+function milestones(c){const s=c.skills;return[["Now","Foundation","Set a weekly study slot and finish a "+s[0]+" basics course","1 week"],["Now","Foundation","Complete 5 beginner exercises in "+s[0],"2 weeks"],["Short","Core skills","Learn "+s[1],"4 weeks"],["Short","Core skills","Learn "+s[2],"4 weeks"],["Medium","Practice","Learn "+s[3]+" and apply it in a mini project","6 weeks"],["Medium","Portfolio","Publish one project with a README on GitHub","4 weeks"],["Long","Career prep","Learn "+s[4]+" and "+s[5],"8 weeks"],["Long","Career prep","Apply to one real programme or competition","Ongoing"]].map((m,i)=>({id:c.id+i,h:m[0],stage:m[1],t:m[2],dur:m[3]}))}
+function readiness(c,S){const ms=milestones(c),m=ms.filter(x=>S.done[x.id]).length/ms.length,k=c.skills.filter(x=>S.skills[x]==="have").length/c.skills.length,p=Math.min(S.projects.filter(x=>x.done).length,2)/2;return Math.round(60*m+30*k+10*p)}
+/* ---------- State ---------- */
+const DEMO={name:"Aarav",edu:"Completed Class 10",goal:null,ans:[0,1,2,2,0,0,0,0,2,0],done:{},skills:{"Python":"learning"},projects:[],plan:null,streak:[],mins:45};
+let S;try{S=JSON.parse(localStorage.getItem("careeros")||"null")}catch(e){S=null}
+if(!S||typeof S!=="object")S=structuredClone(DEMO);
+const save=()=>{try{localStorage.setItem("careeros",JSON.stringify(S))}catch(e){}};
+const goal=()=>CAREERS.find(c=>c.id===S.goal);
+let qi=0,cmp=[];
+/* ---------- Views ---------- */
+const NAV=[["overview","Overview"],["discover","Discover Careers"],["roadmap","My Roadmap"],["learn","Learn & Upskill"],["projects","Project Studio"],["opps","Opportunities"],["agent","AI Career Agent"],["progress","My Progress"],["settings","Settings"]];
+const bar=p=>`<div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`;
+const needGoal=`<div class="card"><h2>Choose a career goal first</h2><p class="muted">This page uses your goal to personalise itself.</p><button class="btn" data-go="discover">Go to Discover Careers</button></div>`;
+const todayActions=g=>{const ms=milestones(g).filter(m=>!S.done[m.id]).slice(0,3);return ms.length?ms:[{t:"All milestones done. Pick a new project to extend your portfolio."}]};
+const V={
+overview(){const g=goal(),r=g?readiness(g,S):0;
+return`<h2>Hi ${esc(S.name)}, welcome to CareerOS</h2><p class="muted">${esc(S.edu)}. Journey: Discover → Decide → Plan → Learn → Build → Participate → Grow.</p>
+<div class="grid"><div class="card"><h3>Career goal</h3>${g?`<div class="big" style="font-size:26px">${g.t}</div><p class="muted">${g.d}</p>`:`<p>No goal yet.</p><button class="btn" data-go="discover">Discover careers</button>`}</div>
+<div class="card"><h3>Readiness score</h3><div class="big">${r}%</div>${bar(r)}<p class="muted">60% milestones + 30% skills marked "have" + 10% finished projects. A self-tracking guide, not a prediction of employability.</p></div>
+<div class="card"><h3>What should I do today?</h3>${g?`<button class="btn" id="today">Show my top 3</button><ol id="todayList" aria-live="polite"></ol>`:`<p class="muted">Choose a goal to unlock this.</p>`}</div>
+<div class="card"><h3>Journey</h3><p>${esc(S.edu)} → ${g?g.path:"choose a goal"}</p></div></div>`},
+discover(){const ans=S.ans;
+if(qi<Q.length&&S.assessing){const q=Q[qi];return`<h2>Interest check: question ${qi+1} of ${Q.length}</h2>${bar(Math.round(qi/Q.length*100))}<div class="card" style="margin-top:12px"><h3 id="ql">${q[0]}</h3><div role="group" aria-labelledby="ql">${q[1].map((o,i)=>`<button class="opt" aria-pressed="${ans[qi]===i}" data-ans="${i}">${o[0]}</button>`).join("")}</div><div class="row"><button class="btn ghost" data-q="-1" ${qi?"":"disabled"}>Back</button><button class="btn" data-q="1" ${ans[qi]==null?"disabled":""}>${qi===Q.length-1?"See results":"Next"}</button></div></div>`}
+const rk=rank(ans).slice(0,5),mx=rk[0].s||1;
+return`<h2>Your top career matches</h2><p class="muted">These matches come from your 10 answers combined. They are suggestions to explore, not a scientific verdict about your future.</p><div class="row"><button class="btn ghost" data-start>Retake assessment</button></div>
+<div class="grid" style="margin-top:12px">${rk.map(({c,s})=>`<article class="card"><h3>${c.t}</h3><span class="tag ok">${Math.round(s/mx*100)}% match</span><span class="tag">${c.lvl}</span><p>${c.d}</p>
+<details><summary>Why this match?</summary><p class="muted">Matched on: ${Object.keys(c.w).join(", ")}. Path: ${c.path}</p></details>
+<p><b>Skills:</b> ${c.skills.map(x=>`<span class="tag">${x}</span>`).join("")}</p><p class="muted"><b>Growth:</b> ${c.prog}<br><b>Related:</b> ${c.rel}<br><b>Challenge:</b> ${c.chal}</p>
+<div class="row"><button class="btn" data-pick="${c.id}">${S.goal===c.id?"Current goal":"Set as my goal"}</button><label><input type="checkbox" data-cmp="${c.id}" ${cmp.includes(c.id)?"checked":""}> Compare</label></div></article>`).join("")}</div>
+${cmp.length===2?(()=>{const[a,b]=cmp.map(i=>CAREERS.find(c=>c.id===i));return`<div class="card" style="margin-top:14px"><h3>${a.t} vs ${b.t}</h3><div class="grid"><div><b>${a.t}</b><p>${a.path}</p><p>${a.lvl}</p></div><div><b>${b.t}</b><p>${b.path}</p><p>${b.lvl}</p></div></div></div>`})():`<p class="muted">Tick Compare on two careers to see them side by side.</p>`}`},
+roadmap(){const g=goal();if(!g)return needGoal;const ms=milestones(g),d=ms.filter(m=>S.done[m.id]).length;
+return`<h2>${g.t} roadmap</h2><p class="muted">${esc(S.edu)}, ${S.mins} min/day. Tick milestones as you finish them.</p>${bar(Math.round(d/ms.length*100))}<p>${d} of ${ms.length} complete</p>
+${["Now","Short","Medium","Long"].map(h=>`<div class="card" style="margin-bottom:12px"><h3>${{Now:"Immediate priorities",Short:"Short-term goals",Medium:"Medium-term milestones",Long:"Long-term objectives"}[h]}</h3>${ms.filter(m=>m.h===h).map(m=>`<label class="ms"><input type="checkbox" data-ms="${m.id}" ${S.done[m.id]?"checked":""}><span><b>${m.stage}:</b> ${m.t}<br><span class="muted">About ${m.dur}</span></span></label>`).join("")}</div>`).join("")}`},
+learn(){const g=goal();if(!g)return needGoal;
+const st=s=>S.skills[s]||"missing",lab={have:"Acquired",learning:"Developing",missing:"Missing"};
+const days=[["Mon","Concept study",S.mins],["Tue","Practice problems",S.mins],["Wed","Learn next skill",S.mins],["Thu","Practical assignment",S.mins+15],["Fri","Revision",Math.max(20,S.mins-15)],["Sat","Mini-project",90],["Sun","Weekly review",20]];
+return`<h2>Skill gap for ${g.t}</h2><p class="muted">Select a skill to change its status.</p><div class="grid">${g.skills.map(s=>`<div class="card"><b>${s}</b><br><button class="opt" data-sk="${esc(s)}">${lab[st(s)]} (tap to change)</button></div>`).join("")}</div>
+<div class="card" style="margin-top:14px"><h3>Learning priority</h3><p>${g.skills.filter(s=>st(s)!=="have").slice(0,3).map(s=>`<span class="tag">${s}</span>`).join("")||"All skills acquired."}</p></div>
+<div class="card" style="margin-top:14px"><h3>Weekly study plan</h3>${days.map(d=>`<div class="ms"><b style="width:42px">${d[0]}</b><span>${d[1]} · ${d[2]} min</span></div>`).join("")}</div>
+<div class="card" style="margin-top:14px"><h3>Where to learn</h3><p class="muted">Platforms below are real; we do not list specific courses we cannot verify. Search for: <b>${esc(g.skills.find(s=>st(s)!=="have")||g.skills[0])}</b> for beginners.</p>${PLATFORMS.map(p=>`<a class="tag" href="${p[1]}" target="_blank" rel="noopener noreferrer">${p[0]}</a>`).join("")}</div>`},
+projects(){const g=goal();if(!g)return needGoal;const list=PROJ[g.id]||GENERIC(g);
+return`<h2>Project Studio</h2><p class="muted">Ideas are templates for ${g.t}. Save one and track it.</p><div class="grid">${list.map((p,i)=>{const sv=S.projects.find(x=>x.t===p[0]);return`<article class="card"><h3>${p[0]}</h3><span class="tag">${p[1]}</span><p>${p[3]}</p><p class="muted"><b>Stack:</b> ${p[2]}<br><b>Portfolio value:</b> ${p[4]}</p><p class="muted"><b>Phases:</b> plan → build core → test → document on GitHub</p>${sv?`<label><input type="checkbox" data-pj="${i}" ${sv.done?"checked":""}> Completed</label>`:`<button class="btn" data-save="${i}">Save project</button>`}</article>`}).join("")}</div>`},
+opps(){const g=goal();const f=g?OPPS.filter(o=>o.need.includes(g.id)):OPPS;
+return`<h2>Opportunities</h2><div class="banner">Sample directory: these are official platform pages to browse, not individual live listings. Check each organiser for current deadlines and eligibility. Last reviewed in this build.</div>
+<div class="row"><label>Category <select id="cat"><option>All</option>${[...new Set(OPPS.map(o=>o.c))].map(c=>`<option>${c}</option>`).join("")}</select></label></div><div class="grid" id="oppList" style="margin-top:12px">${f.map(oc).join("")||"<p>No matches.</p>"}</div>`},
+agent(){const g=goal();if(!g)return needGoal;const p=S.plan;
+return`<h2>AI Career Agent</h2><div class="banner">Rule-based coach using your saved profile. Live Gemini generation needs a server-side API key, which a static page cannot hold safely. See the README plan.</div>
+<div class="card"><h3>Weekly plan for ${g.t}</h3><button class="btn" id="genPlan">${p?"Regenerate plan":"Generate weekly plan"}</button>
+${p?p.map((a,i)=>`<div class="ms"><span style="flex:1;${a.s==="no"?"text-decoration:line-through":""}"><b>${a.t}</b><br><span class="muted">Why: ${a.why}</span></span><button class="btn ghost" data-pl="${i}:ok">${a.s==="ok"?"Accepted":"Accept"}</button><button class="btn ghost" data-pl="${i}:no">Reject</button></div>`).join(""):`<p class="muted">Nothing yet. Generate a plan and you can accept or reject each item.</p>`}</div>`},
+progress(){const g=goal();if(!g)return needGoal;const ms=milestones(g),d=ms.filter(m=>S.done[m.id]),r=readiness(g,S),h=S.skills;
+return`<h2>My Progress</h2><div class="grid"><div class="card"><h3>Readiness</h3><div class="big">${r}%</div>${bar(r)}</div><div class="card"><h3>Milestones</h3><div class="big">${d.length}/${ms.length}</div></div><div class="card"><h3>Skills acquired</h3><div class="big">${g.skills.filter(s=>h[s]==="have").length}/${g.skills.length}</div></div><div class="card"><h3>Active days</h3><div class="big">${S.streak.length}</div></div></div>
+<div class="card" style="margin-top:14px"><h3>Next up</h3>${ms.filter(m=>!S.done[m.id]).slice(0,3).map(m=>`<p>${m.t}</p>`).join("")||"Everything complete."}</div>`},
+settings(){return`<h2>Settings</h2><div class="card"><label>Display name <input type="text" id="nm" value="${esc(S.name)}" maxlength="30"></label><p><label>Daily study minutes <select id="mins">${[30,45,60,90].map(m=>`<option ${m===S.mins?"selected":""}>${m}</option>`).join("")}</select></label></p>
+<div class="row"><button class="btn" id="saveSet">Save</button><button class="btn ghost" id="theme">Toggle light/dark</button><button class="btn ghost" id="reset">Reset to demo student</button></div><p class="muted">Data stays in this browser only.</p></div>`}};
+function oc(o){return`<article class="card"><h3>${o.t}</h3><span class="tag sample">Sample directory</span><span class="tag">${o.c}</span><p class="muted">${o.o} · ${o.loc}<br>Eligibility: ${o.e}<br>Level: ${o.lvl}</p><a href="${o.u}" target="_blank" rel="noopener noreferrer">Open official site</a></article>`}
+/* ---------- Router & events ---------- */
+let cur="overview";
+function go(v){if(!V[v])v="overview";cur=v;history.replaceState(null,"","#"+v);render();document.getElementById("main").focus();document.getElementById("nav").classList.remove("open")}
+function render(){document.getElementById("nav").innerHTML=`<h1>CareerOS</h1>`+NAV.map(n=>`<button data-go="${n[0]}" ${n[0]===cur?'aria-current="page"':""}>${n[1]}</button>`).join("");
+try{document.getElementById("main").innerHTML=V[cur]()}catch(e){document.getElementById("main").innerHTML=`<div class="card"><h2>Something went wrong</h2><p>Reload or reset in Settings.</p></div>`}}
+const mark=()=>{const d=new Date().toISOString().slice(0,10);if(!S.streak.includes(d))S.streak.push(d)};
+document.addEventListener("click",e=>{const t=e.target.closest("button,input");if(!t)return;const D=t.dataset;
+if(t.id==="menu"){const n=document.getElementById("nav").classList.toggle("open");t.setAttribute("aria-expanded",n);return}
+if(D.go)return go(D.go);
+if(D.start!==undefined){S.assessing=true;qi=0;S.ans=Array(Q.length).fill(null);return render()}
+if(D.ans){S.ans[qi]=+D.ans;save();return render()}
+if(D.q){qi+=+D.q;if(qi>=Q.length){S.assessing=false;qi=0;save()}return render()}
+if(D.pick){S.goal=D.pick;S.plan=null;save();return go("roadmap")}
+if(D.cmp){cmp=t.checked?[...cmp,D.cmp].slice(-2):cmp.filter(x=>x!==D.cmp);return render()}
+if(D.ms){S.done[D.ms]=t.checked;mark();save();return render()}
+if(D.sk){const o=["missing","learning","have"],c=S.skills[D.sk]||"missing";S.skills[D.sk]=o[(o.indexOf(c)+1)%3];mark();save();return render()}
+if(D.save!==undefined){const p=(PROJ[S.goal]||GENERIC(goal()))[+D.save];S.projects.push({t:p[0],done:false});save();return render()}
+if(D.pj!==undefined){const p=(PROJ[S.goal]||GENERIC(goal()))[+D.pj];S.projects.find(x=>x.t===p[0]).done=t.checked;save();return render()}
+if(D.pl){const[i,s]=D.pl.split(":");S.plan[+i].s=s;save();return render()}
+switch(t.id){
+case"today":document.getElementById("todayList").innerHTML=todayActions(goal()).map(m=>`<li>${m.t}</li>`).join("");break;
+case"genPlan":{const g=goal();S.plan=todayActions(g).map(m=>({t:m.t,why:"It is the next unfinished step on your "+g.t+" roadmap.",s:""}));S.plan.push({t:"Explore one official platform from Opportunities",why:"Exposure to real competitions builds motivation and portfolio ideas.",s:""});S.plan.push({t:"Update your progress on Sunday",why:"Reviewing keeps your roadmap accurate.",s:""});save();render();break}
+case"saveSet":S.name=(document.getElementById("nm").value.trim()||"Student").slice(0,30);S.mins=+document.getElementById("mins").value;save();render();break;
+case"theme":{const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue("--bg").trim()==="#0B1020";r.dataset.theme=dark?"light":"dark";break}
+case"reset":S=structuredClone(DEMO);save();go("overview");break}});
+document.addEventListener("change",e=>{if(e.target.id==="cat"){const v=e.target.value,g=goal();document.getElementById("oppList").innerHTML=OPPS.filter(o=>(!g||o.need.includes(g.id))&&(v==="All"||o.c===v)).map(oc).join("")||"<p>No matches for this filter.</p>"}});
+/* ---------- Self-tests: run in console with runTests() ---------- */
+function runTests(){const a=(c,m)=>{if(!c)throw new Error("FAIL "+m);return"ok "+m};return[
+a(esc("<b>")==="&lt;b&gt;","escapes HTML"),
+a(rank(DEMO.ans)[0].c.id==="ai","demo answers favour AI Engineer"),
+a(milestones(CAREERS[0]).length===8,"8 milestones"),
+a(readiness(CAREERS[0],{done:{},skills:{},projects:[]})===0,"empty readiness is 0"),
+a(readiness(CAREERS[0],{done:Object.fromEntries(milestones(CAREERS[0]).map(m=>[m.id,1])),skills:Object.fromEntries(CAREERS[0].skills.map(s=>[s,"have"])),projects:[{done:1},{done:1}]})===100,"full readiness is 100"),
+a(scoreTraits([null]).logic===0,"unanswered ignored")]}
+const h=location.hash.slice(1);go(V[h]?h:"overview");
+</script></body></html>
